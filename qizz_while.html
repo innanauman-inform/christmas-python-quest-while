@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Різдвяний цикл: while у Python</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Fira Code & Marck Script -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Marck+Script&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #0f3d3e 0%, #0a192f 55%, #050c17 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #f8fafc;
+        }
+        .font-code {
+            font-family: 'Fira Code', monospace;
+        }
+        .font-festive {
+            font-family: 'Marck Script', cursive;
+        }
+        /* Анімація снігопаду */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: rgba(255, 255, 255, 0.78);
+            user-select: none;
+            pointer-events: none;
+            z-index: 0;
+            animation-name: fall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(0deg);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(105vh) translateX(25px) rotate(360deg);
+                opacity: 0.2;
+            }
+        }
+        /* Ефект матового скла */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+        }
+        /* Золота святкова рамка для сертифіката */
+        .cert-border {
+            background: linear-gradient(135deg, #0b2528 0%, #0f172a 50%, #1d1024 100%);
+            border: 3px solid #fbbf24;
+            box-shadow: 0 0 0 6px rgba(185, 28, 28, 0.35), 0 25px 60px rgba(0, 0, 0, 0.65);
+        }
+        /* Плавна поява */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Підсвітка синтаксису Python */
+        .py-kw { color: #c084fc; font-weight: 600; } /* while, if, else, break, continue, and, or, True, False */
+        .py-fn { color: #60a5fa; } /* print */
+        .py-str { color: #86efac; } /* рядки */
+        .py-num { color: #fbbf24; } /* числа */
+        .py-op { color: #f87171; } /* оператори */
+        .py-cm { color: #64748b; font-style: italic; } /* коментарі */
+        .py-var { color: #e2e8f0; } /* змінні */
+
+        /* Чисті стилі для друку / збереження PDF */
+        @media print {
+            body {
+                background: #0a192f !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                padding: 0 !important;
+                min-height: auto !important;
+            }
+            #snow-container,
+            .no-print {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 16px !important;
+            }
+            .cert-border {
+                box-shadow: none !important;
+                border: 3px solid #fbbf24 !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center p-3 sm:p-5">
+
+    <!-- Контейнер для сніжинок -->
+    <div id="snow-container" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Головний контейнер -->
+    <main class="relative z-10 w-full max-w-3xl mx-auto">
+
+        <!-- 1. СТАРТОВИЙ ЕКРАН -->
+        <section id="start-screen" class="glass-card rounded-3xl p-6 sm:p-9 text-center fade-in">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-600/20 border-2 border-amber-400/60 mb-4 shadow-lg">
+                <span class="text-4xl">🔁</span>
+            </div>
+            <p class="font-festive text-2xl sm:text-3xl text-amber-300 mb-1">Святковий вебквест для 7 класу</p>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+                Різдвяний цикл:<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-400 font-code">
+                    while у Python
+                </span>
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-lg max-w-xl mx-auto mb-6 leading-relaxed">
+                Допоможи ельфам-програмістам спакувати подарунки, запалити гірлянди та запустити сани Санти! Тебе чекають <strong class="text-amber-300">12 завдань</strong> на цикл <code class="font-code text-purple-300">while</code>, підказка до кожного питання та святковий сертифікат на фініші.
+            </p>
+
+            <!-- Форма введення імені -->
+            <div class="max-w-md mx-auto space-y-4">
+                <div class="text-left">
+                    <label for="student-name" class="block text-sm font-medium text-amber-200 mb-1.5 ml-1">
+                        Ім'я та прізвище (для сертифіката):
+                    </label>
+                    <input
+                        type="text"
+                        id="student-name"
+                        placeholder="Наприклад: Марія Шевченко"
+                        class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-slate-600 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition text-base"
+                        maxlength="50"
+                    >
+                    <p id="name-error" class="text-red-400 text-sm mt-1.5 ml-1 hidden">
+                        Будь ласка, введи своє ім'я та прізвище, щоб розпочати квест!
+                    </p>
+                </div>
+
+                <button
+                    id="start-btn"
+                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold text-lg shadow-lg shadow-red-900/50 border border-amber-300/40 transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                    <span>🎄</span> Розпочати квест
+                </button>
+            </div>
+
+            <div class="mt-7 pt-5 border-t border-slate-700/60 flex flex-wrap justify-center gap-4 text-xs sm:text-sm text-slate-400">
+                <span class="flex items-center gap-1.5">🎁 12 завдань</span>
+                <span class="flex items-center gap-1.5">💡 Підказка до кожного</span>
+                <span class="flex items-center gap-1.5">🏆 Сертифікат (скріншот / PDF)</span>
+            </div>
+        </section>
+
+        <!-- 2. ІГРОВИЙ ЕКРАН (ЗАВДАННЯ) -->
+        <section id="quiz-screen" class="hidden glass-card rounded-3xl p-5 sm:p-7 fade-in">
+            <!-- Верхня панель -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🎅</span>
+                    <span class="text-sm sm:text-base font-semibold text-amber-200" id="progress-text">
+                        Завдання 1 з 12
+                    </span>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-900/80 border border-amber-400/40 px-3.5 py-1.5 rounded-full">
+                    <span class="text-amber-400 text-sm">⭐</span>
+                    <span class="text-sm font-bold text-white">Бали: <span id="score-display" class="text-amber-300">0</span> / 12</span>
+                </div>
+            </div>
+
+            <!-- Прогрес-бар -->
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-5 border border-slate-700">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-300 to-red-400 rounded-full transition-all duration-500" style="width: 8.33%;"></div>
+            </div>
+
+            <!-- Тема, сюжет та запитання -->
+            <div class="mb-4">
+                <span id="q-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-2">
+                    Лічильник while
+                </span>
+                <p id="q-story" class="text-slate-200 text-sm sm:text-base leading-relaxed mb-1.5"></p>
+                <h2 id="q-text" class="text-lg sm:text-xl font-bold text-white"></h2>
+            </div>
+
+            <!-- Блок коду Python -->
+            <div class="bg-[#0b1120] border border-slate-700/80 rounded-2xl p-4 sm:p-5 mb-4 overflow-x-auto shadow-inner">
+                <div class="flex items-center gap-1.5 mb-2.5 pb-2 border-b border-slate-800">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                    <span class="ml-2 text-xs text-slate-500 font-code">santa_loop.py</span>
+                </div>
+                <pre id="q-code" class="font-code text-sm sm:text-base leading-relaxed text-slate-200 whitespace-pre"></pre>
+            </div>
+
+            <!-- Підказка -->
+            <div class="mb-4">
+                <button
+                    id="hint-btn"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-sm font-medium transition cursor-pointer"
+                >
+                    <span>💡</span> Підказка
+                </button>
+                <div id="hint-box" class="hidden mt-2.5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-amber-100 text-sm leading-relaxed fade-in">
+                </div>
+            </div>
+
+            <!-- Варіанти відповідей -->
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            </div>
+
+            <!-- Зворотний зв'язок -->
+            <div id="feedback-box" class="hidden p-4 rounded-2xl border mb-4 fade-in">
+                <div class="flex items-start gap-3">
+                    <span id="feedback-icon" class="text-2xl mt-0.5"></span>
+                    <div>
+                        <p id="feedback-title" class="font-bold text-base mb-1"></p>
+                        <p id="feedback-explanation" class="text-sm leading-relaxed opacity-95"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопка "Далі" -->
+            <div class="flex justify-end">
+                <button
+                    id="next-btn"
+                    class="hidden px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-base shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer flex items-center gap-2"
+                >
+                    Далі <span>➡️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. ФІНАЛЬНИЙ ЕКРАН (СЕРТИФІКАТ) -->
+        <section id="result-screen" class="hidden fade-in">
+            <!-- Компактний сертифікат, що зручно вміщується на одному екрані -->
+            <div class="cert-border rounded-3xl p-5 sm:p-8 text-center relative overflow-hidden">
+                <!-- Декоративні символи -->
+                <div class="absolute top-3 left-4 text-2xl opacity-75">❄️</div>
+                <div class="absolute top-3 right-4 text-2xl opacity-75">❄️</div>
+                <div class="absolute bottom-3 left-4 text-2xl opacity-75">🎄</div>
+                <div class="absolute bottom-3 right-4 text-2xl opacity-75">🎁</div>
+
+                <p class="text-[11px] sm:text-xs uppercase tracking-[0.25em] text-amber-300 font-semibold mb-1">
+                    Офіційний сертифікат проходження вебквесту
+                </p>
+                <h2 class="font-festive text-3xl sm:text-5xl text-white mb-2">
+                    Різдвяний цикл: while у Python
+                </h2>
+
+                <div class="my-4 py-3.5 border-y border-amber-400/30">
+                    <p class="text-slate-300 text-xs sm:text-sm mb-1">Цим сертифікатом нагороджується</p>
+                    <p id="cert-name" class="text-2xl sm:text-3xl font-extrabold text-amber-300 break-words"></p>
+                    <p class="text-slate-400 text-xs mt-1">Учень / учениця 7 класу • Дата: <span id="cert-date"></span></p>
+                </div>
+
+                <!-- Бейдж / звання -->
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-600/25 border border-amber-400/60 mb-5">
+                    <span id="cert-badge-icon" class="text-xl sm:text-2xl">🏆</span>
+                    <span id="cert-badge-title" class="text-sm sm:text-base font-bold text-amber-200"></span>
+                </div>
+
+                <!-- Статистика результату -->
+                <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto mb-5">
+                    <div class="bg-slate-900/85 border border-slate-700 rounded-2xl p-3.5">
+                        <p class="text-[11px] text-slate-400 uppercase tracking-wider mb-1">Підсумковий бал</p>
+                        <p class="text-2xl sm:text-3xl font-extrabold text-white">
+                            <span id="cert-score" class="text-emerald-400">0</span><span class="text-lg text-slate-400"> / 12</span>
+                        </p>
+                    </div>
+                    <div class="bg-slate-900/85 border border-slate-700 rounded-2xl p-3.5">
+                        <p class="text-[11px] text-slate-400 uppercase tracking-wider mb-1">Успішність</p>
+                        <p id="cert-percent" class="text-2xl sm:text-3xl font-extrabold text-amber-300">0%</p>
+                    </div>
+                </div>
+
+                <!-- Нагадування про скріншот -->
+                <div class="bg-amber-500/15 border border-amber-400/40 rounded-2xl px-4 py-2.5 max-w-md mx-auto">
+                    <p class="text-amber-200 text-xs sm:text-sm font-semibold">
+                        📸 Зроби скріншот цього сертифіката та надішли вчителю!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Кнопки керування (ховаються під час друку) -->
+            <div class="no-print mt-5 flex flex-wrap justify-center gap-3">
+                <button
+                    id="print-btn"
+                    class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg transition cursor-pointer inline-flex items-center gap-2"
+                >
+                    <span>🖨️</span> Роздрукувати / Зберегти PDF
+                </button>
+                <button
+                    id="restart-btn"
+                    class="px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-sm sm:text-base transition cursor-pointer inline-flex items-center gap-2"
+                >
+                    <span>🔄</span> Пройти ще раз
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // 1. МАСИВ ІЗ 12 ЗАВДАНЬ ПРО ЦИКЛ WHILE У PYTHON
+        const questions = [
+            {
+                badge: "1. Базовий цикл while",
+                story: "🎁 Ельф-пакувальник готує коробки з подарунками. Кожна ітерація циклу пакує один подарунок.",
+                question: "Скільки подарунків буде спаковано (скільки разів надрукується «🎁»)?",
+                code: `<span class="py-var">count</span> <span class="py-op">=</span> <span class="py-num">0</span>\n<span class="py-kw">while</span> <span class="py-var">count</span> <span class="py-op"><</span> <span class="py-num">5</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"🎁"</span>)\n    <span class="py-var">count</span> <span class="py-op">+=</span> <span class="py-num">1</span>`,
+                hint: "Порахуй, для яких значень count умова (count < 5) буде істинною, починаючи з 0.",
+                options: [
+                    "4 рази",
+                    "5 разів",
+                    "6 разів",
+                    "Жодного разу"
+                ],
+                correct: 1,
+                explanation: "Цикл виконається для count = 0, 1, 2, 3, 4 — тобто рівно 5 разів. Коли count стане 5, умова 5 < 5 стане False і цикл зупиниться."
+            },
+            {
+                badge: "2. Зворотний відлік",
+                story: "⏰ У майстерні Санти розпочався різдвяний зворотний відлік до запуску саней!",
+                question: "Що саме виведе ця програма?",
+                code: `<span class="py-var">n</span> <span class="py-op">=</span> <span class="py-num">3</span>\n<span class="py-kw">while</span> <span class="py-var">n</span> <span class="py-op">></span> <span class="py-num">0</span>:\n    <span class="py-fn">print</span>(<span class="py-var">n</span>)\n    <span class="py-var">n</span> <span class="py-op">-=</span> <span class="py-num">1</span>\n<span class="py-fn">print</span>(<span class="py-str">"Пуск!"</span>)`,
+                hint: "Слідкуй за значенням n на кожному кроці: воно зменшується на 1. А «Пуск!» знаходиться поза циклом.",
+                options: [
+                    "3, 2, 1, 0, Пуск!",
+                    "3, 2, 1, Пуск!",
+                    "2, 1, 0, Пуск!",
+                    "3, 2, 1 (без Пуск!)"
+                ],
+                correct: 1,
+                explanation: "Цикл друкує 3, 2, 1. Коли n стає 0, умова 0 > 0 є False, цикл закінчується, і програма виводить «Пуск!»."
+            },
+            {
+                badge: "3. Цикл не виконується",
+                story: "🍪 Санта підійшов до тарілки з печивом, але забув перевірити, чи залишилося воно.",
+                question: "Скільки разів виконається тіло цього циклу?",
+                code: `<span class="py-var">cookies</span> <span class="py-op">=</span> <span class="py-num">0</span>\n<span class="py-kw">while</span> <span class="py-var">cookies</span> <span class="py-op">></span> <span class="py-num">0</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Хрум! Смачне печиво"</span>)\n    <span class="py-var">cookies</span> <span class="py-op">-=</span> <span class="py-num">1</span>`,
+                hint: "Перевір умову найперший раз: чи правда, що 0 більше за 0?",
+                options: [
+                    "0 разів (цикл не запуститься)",
+                    "1 раз",
+                    "Нескінченно багато разів",
+                    "Програма видасть помилку"
+                ],
+                correct: 0,
+                explanation: "Умова cookies > 0 (тобто 0 > 0) є хибною (False) ще на самому початку. Тому цикл while не виконається жодного разу."
+            },
+            {
+                badge: "4. Нескінченний цикл",
+                story: "❄️ Молодий ельф написав програму для генерації сніжинок, але його комп'ютер раптово завис!",
+                question: "Чому цей цикл став нескінченним?",
+                code: `<span class="py-var">snow</span> <span class="py-op">=</span> <span class="py-num">1</span>\n<span class="py-kw">while</span> <span class="py-var">snow</span> <span class="py-op"><=</span> <span class="py-num">5</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Падає сніжинка ❄️"</span>)`,
+                hint: "Подивись, що відбувається зі змінною snow всередині циклу. Чи змінюється її значення?",
+                options: [
+                    "Замість <= треба написати ==",
+                    "Всередині циклу забули змінювати snow (наприклад, snow += 1)",
+                    "У Python не можна використовувати емодзі в print",
+                    "Потрібно почати з snow = 0"
+                ],
+                correct: 1,
+                explanation: "Оскільки snow весь час дорівнює 1 і не збільшується, умова 1 <= 5 завжди залишається True — цикл працює вічно."
+            },
+            {
+                badge: "5. Сума (акумулятор)",
+                story: "🍬 Ельфи складають цукерки-тростини у великий мішок: спершу 1, потім 2, потім 3 і 4.",
+                question: "Яке число виведе програма в кінці?",
+                code: `<span class="py-var">total</span> <span class="py-op">=</span> <span class="py-num">0</span>\n<span class="py-var">i</span> <span class="py-op">=</span> <span class="py-num">1</span>\n<span class="py-kw">while</span> <span class="py-var">i</span> <span class="py-op"><=</span> <span class="py-num">4</span>:\n    <span class="py-var">total</span> <span class="py-op">+=</span> <span class="py-var">i</span>\n    <span class="py-var">i</span> <span class="py-op">+=</span> <span class="py-num">1</span>\n<span class="py-fn">print</span>(<span class="py-var">total</span>)`,
+                hint: "Додавай кожне значення i до total крок за кроком: 0 + 1 + 2 + 3 + 4.",
+                options: [
+                    "4",
+                    "6",
+                    "10",
+                    "15"
+                ],
+                correct: 2,
+                explanation: "На кожній ітерації до total додається поточне i: 1 + 2 + 3 + 4 = 10."
+            },
+            {
+                badge: "6. Крок, відмінний від 1",
+                story: "💡 На ялинці запалюють лише кожну другу лампочку гірлянди, починаючи з 2-ї.",
+                question: "Які номери лампочок виведе програма?",
+                code: `<span class="py-var">bulb</span> <span class="py-op">=</span> <span class="py-num">2</span>\n<span class="py-kw">while</span> <span class="py-var">bulb</span> <span class="py-op"><=</span> <span class="py-num">8</span>:\n    <span class="py-fn">print</span>(<span class="py-var">bulb</span>)\n    <span class="py-var">bulb</span> <span class="py-op">+=</span> <span class="py-num">2</span>`,
+                hint: "Зверни увагу на рядок bulb += 2 та умову <= 8 (число 8 включно!).",
+                options: [
+                    "2, 4, 6",
+                    "2, 4, 6, 8",
+                    "2, 3, 4, 5, 6, 7, 8",
+                    "4, 6, 8, 10"
+                ],
+                correct: 1,
+                explanation: "Починаємо з 2 і щоразу додаємо 2. Оскільки умова <= 8, число 8 теж входить: 2, 4, 6, 8."
+            },
+            {
+                badge: "7. Зупинка через break",
+                story: "🔔 Санта шукає золотий дзвіночок у коробках. Щойно знайде його в коробці №3, пошук зупиняється!",
+                question: "Які числа виведе програма?",
+                code: `<span class="py-var">box</span> <span class="py-op">=</span> <span class="py-num">1</span>\n<span class="py-kw">while</span> <span class="py-var">box</span> <span class="py-op"><=</span> <span class="py-num">5</span>:\n    <span class="py-fn">print</span>(<span class="py-var">box</span>)\n    <span class="py-kw">if</span> <span class="py-var">box</span> <span class="py-op">==</span> <span class="py-num">3</span>:\n        <span class="py-kw">break</span>\n    <span class="py-var">box</span> <span class="py-op">+=</span> <span class="py-num">1</span>`,
+                hint: "Оператор break миттєво перериває цикл. Зверни увагу, чи встигає виконатися print(box) перед break.",
+                options: [
+                    "1, 2",
+                    "1, 2, 3",
+                    "1, 2, 3, 4, 5",
+                    "3"
+                ],
+                correct: 1,
+                explanation: "Спочатку друкується число 3, а вже потім перевіряється if box == 3 і спрацьовує break, який завершує цикл. Тому вивід: 1, 2, 3."
+            },
+            {
+                badge: "8. Пропуск через continue",
+                story: "🎄 Ельф вішає кульки з 1 по 4, але кулька №2 тріснула, тож її треба пропустити.",
+                question: "Які номери кульок виведе програма?",
+                code: `<span class="py-var">i</span> <span class="py-op">=</span> <span class="py-num">0</span>\n<span class="py-kw">while</span> <span class="py-var">i</span> <span class="py-op"><</span> <span class="py-num">4</span>:\n    <span class="py-var">i</span> <span class="py-op">+=</span> <span class="py-num">1</span>\n    <span class="py-kw">if</span> <span class="py-var">i</span> <span class="py-op">==</span> <span class="py-num">2</span>:\n        <span class="py-kw">continue</span>\n    <span class="py-fn">print</span>(<span class="py-var">i</span>)`,
+                hint: "Оператор continue пропускає все, що залишилося в поточній ітерації (тут — print), і переходить до наступної перевірки while.",
+                options: [
+                    "1, 3, 4",
+                    "1, 2, 3, 4",
+                    "1",
+                    "0, 1, 3"
+                ],
+                correct: 0,
+                explanation: "Коли i дорівнює 2, continue пропускає print(i) і одразу повертається до заголовка while. Виводяться 1, 3, 4."
+            },
+            {
+                badge: "9. Складена умова (and)",
+                story: "🛷 Сани їдуть вперед, поки є пальне (магічний пил) ТА ще не світанок.",
+                question: "Скільки разів надрукується «Летимо!»?",
+                code: `<span class="py-var">dust</span> <span class="py-op">=</span> <span class="py-num">2</span>\n<span class="py-var">hours</span> <span class="py-op">=</span> <span class="py-num">3</span>\n<span class="py-kw">while</span> <span class="py-var">dust</span> <span class="py-op">></span> <span class="py-num">0</span> <span class="py-kw">and</span> <span class="py-var">hours</span> <span class="py-op">></span> <span class="py-num">0</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Летимо!"</span>)\n    <span class="py-var">dust</span> <span class="py-op">-=</span> <span class="py-num">1</span>\n    <span class="py-var">hours</span> <span class="py-op">-=</span> <span class="py-num">1</span>`,
+                hint: "Цикл із логічним and працює лише доти, доки ОБИДВІ змінні більші за 0. Яка з них закінчиться першою?",
+                options: [
+                    "2 рази",
+                    "3 рази",
+                    "5 разів",
+                    "0 разів"
+                ],
+                correct: 0,
+                explanation: "Після 2 кроків dust стає 0, а hours = 1. Оскільки умова з and вимагає істинності обох частин, цикл зупиняється."
+            },
+            {
+                badge: "10. Значення після циклу",
+                story: "📅 Ельфи відраховують дні адвент-календаря. Нас цікавить число на календарі ПІСЛЯ завершення циклу.",
+                question: "Яке число надрукує print(day)?",
+                code: `<span class="py-var">day</span> <span class="py-op">=</span> <span class="py-num">20</span>\n<span class="py-kw">while</span> <span class="py-var">day</span> <span class="py-op"><</span> <span class="py-num">25</span>:\n    <span class="py-var">day</span> <span class="py-op">+=</span> <span class="py-num">2</span>\n<span class="py-fn">print</span>(<span class="py-var">day</span>)`,
+                hint: "Простеж за значенням day: 20 → 22 → 24 → ... На якому значенні умова day < 25 вперше стане False?",
+                options: [
+                    "24",
+                    "25",
+                    "26",
+                    "22"
+                ],
+                correct: 2,
+                explanation: "Змінюється так: 20, 22, 24. Оскільки 24 < 25 ще True, цикл робить іще один крок і day стає 26. Умова 26 < 25 хибна, тож друкується 26."
+            },
+            {
+                badge: "11. Зменшення до порогу",
+                story: "☕ У термосі 1000 мл гарячого какао. Кожен ельф наливає собі по 300 мл, поки в термосі не залишиться менше 300 мл.",
+                question: "Скільки мл какао залишиться в термосі після циклу?",
+                code: `<span class="py-var">cocoa</span> <span class="py-op">=</span> <span class="py-num">1000</span>\n<span class="py-kw">while</span> <span class="py-var">cocoa</span> <span class="py-op">>=</span> <span class="py-num">300</span>:\n    <span class="py-var">cocoa</span> <span class="py-op">-=</span> <span class="py-num">300</span>\n<span class="py-fn">print</span>(<span class="py-var">cocoa</span>)`,
+                hint: "Віднімай по 300, доки число не стане меншим за 300: 1000 → 700 → 400 → ?",
+                options: [
+                    "400",
+                    "300",
+                    "100",
+                    "0"
+                ],
+                correct: 2,
+                explanation: "1000 - 300 = 700, 700 - 300 = 400, 400 - 300 = 100. Оскільки 100 < 300, цикл завершується, і на екрані з'явиться 100."
+            },
+            {
+                badge: "12. Вибір правильної умови",
+                story: "🌟 Потрібно вивести на табло парні числа 10, 8, 6, 4, 2 — але не виводити 0.",
+                question: "Яку умову потрібно поставити замість ___ ?",
+                code: `<span class="py-var">t</span> <span class="py-op">=</span> <span class="py-num">10</span>\n<span class="py-kw">while</span> ___:\n    <span class="py-fn">print</span>(<span class="py-var">t</span>)\n    <span class="py-var">t</span> <span class="py-op">-=</span> <span class="py-num">2</span>`,
+                hint: "Число t зменшується від 10 до 0. Потрібно, щоб цикл працював для 2, але вже НЕ працював для 0.",
+                options: [
+                    "t < 0",
+                    "t >= 0",
+                    "t > 0",
+                    "t == 10"
+                ],
+                correct: 2,
+                explanation: "Умова t > 0 дозволяє виконати цикл для 10, 8, 6, 4, 2, а коли t стає 0, умова 0 > 0 стає False і нуль не друкується."
+            }
+        ];
+
+        // 2. СТАН КВЕСТУ
+        let currentIndex = 0;
+        let score = 0;
+        let studentName = "";
+        let answered = false;
+
+        // 3. ЕЛЕМЕНТИ DOM
+        const startScreen = document.getElementById("start-screen");
+        const quizScreen = document.getElementById("quiz-screen");
+        const resultScreen = document.getElementById("result-screen");
+
+        const studentNameInput = document.getElementById("student-name");
+        const nameError = document.getElementById("name-error");
+        const startBtn = document.getElementById("start-btn");
+
+        const progressText = document.getElementById("progress-text");
+        const progressBar = document.getElementById("progress-bar");
+        const scoreDisplay = document.getElementById("score-display");
+        const qBadge = document.getElementById("q-badge");
+        const qStory = document.getElementById("q-story");
+        const qText = document.getElementById("q-text");
+        const qCode = document.getElementById("q-code");
+
+        const hintBtn = document.getElementById("hint-btn");
+        const hintBox = document.getElementById("hint-box");
+        const optionsContainer = document.getElementById("options-container");
+        const feedbackBox = document.getElementById("feedback-box");
+        const feedbackIcon = document.getElementById("feedback-icon");
+        const feedbackTitle = document.getElementById("feedback-title");
+        const feedbackExplanation = document.getElementById("feedback-explanation");
+        const nextBtn = document.getElementById("next-btn");
+        const restartBtn = document.getElementById("restart-btn");
+        const printBtn = document.getElementById("print-btn");
+
+        // 4. ГЕНЕРАЦІЯ СНІГОПАДУ
+        function createSnow() {
+            const container = document.getElementById("snow-container");
+            const symbols = ["❄", "❅", "❆", "•"];
+            for (let i = 0; i < 28; i++) {
+                const flake = document.createElement("div");
+                flake.className = "snowflake";
+                flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                flake.style.left = Math.random() * 100 + "vw";
+                flake.style.fontSize = (Math.random() * 14 + 10) + "px";
+                flake.style.animationDuration = (Math.random() * 7 + 6) + "s";
+                flake.style.animationDelay = (Math.random() * 6) + "s";
+                container.appendChild(flake);
+            }
+        }
+
+        // 5. СТАРТ КВЕСТУ
+        startBtn.addEventListener("click", () => {
+            const val = studentNameInput.value.trim();
+            if (!val) {
+                nameError.classList.remove("hidden");
+                studentNameInput.focus();
+                return;
+            }
+            nameError.classList.add("hidden");
+            studentName = val;
+            currentIndex = 0;
+            score = 0;
+            scoreDisplay.textContent = "0";
+            startScreen.classList.add("hidden");
+            quizScreen.classList.remove("hidden");
+            renderQuestion();
+        });
+
+        studentNameInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") startBtn.click();
+        });
+
+        // 6. ВІДОБРАЖЕННЯ ЗАВДАННЯ
+        function renderQuestion() {
+            answered = false;
+            const q = questions[currentIndex];
+            const num = currentIndex + 1;
+
+            progressText.textContent = `Завдання ${num} з ${questions.length}`;
+            progressBar.style.width = `${(num / questions.length) * 100}%`;
+            qBadge.textContent = q.badge;
+            qStory.textContent = q.story;
+            qText.textContent = q.question;
+            qCode.innerHTML = q.code;
+
+            hintBox.classList.add("hidden");
+            hintBox.innerHTML = `<strong>Підказка:</strong> ${q.hint}`;
+            feedbackBox.classList.add("hidden");
+            nextBtn.classList.add("hidden");
+            nextBtn.innerHTML = num === questions.length ? "Завершити квест <span>🏆</span>" : "Далі <span>➡️</span>";
+
+            optionsContainer.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-700/90 border border-slate-600/80 text-slate-100 transition cursor-pointer flex items-start gap-3";
+                btn.innerHTML = `
+                    <span class="shrink-0 w-7 h-7 rounded-lg bg-slate-900 border border-slate-600 text-amber-300 font-bold text-sm flex items-center justify-center mt-0.5">${letters[idx]}</span>
+                    <span class="text-sm sm:text-base font-medium leading-snug">${opt}</span>
+                `;
+                btn.addEventListener("click", () => selectAnswer(idx));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // 7. ПОКАЗ/ПРИХОВАННЯ ПІДКАЗКИ
+        hintBtn.addEventListener("click", () => {
+            hintBox.classList.toggle("hidden");
+        });
+
+        // 8. ОБРОБКА ВІДПОВІДІ
+        function selectAnswer(selectedIndex) {
+            if (answered) return;
+            answered = true;
+
+            const q = questions[currentIndex];
+            const isCorrect = selectedIndex === q.correct;
+            const allBtns = optionsContainer.querySelectorAll(".option-btn");
+
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove("hover:bg-slate-700/90", "cursor-pointer");
+                if (idx === q.correct) {
+                    btn.className = "option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-emerald-600/30 border-2 border-emerald-400 text-white flex items-start gap-3";
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.className = "option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-red-600/30 border-2 border-red-400 text-white flex items-start gap-3";
+                } else {
+                    btn.className = "option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-slate-900/50 border border-slate-800 text-slate-500 flex items-start gap-3 opacity-60";
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                scoreDisplay.textContent = score;
+                feedbackBox.className = "p-4 rounded-2xl border mb-4 fade-in bg-emerald-500/15 border-emerald-400/50 text-emerald-100";
+                feedbackIcon.textContent = "✅";
+                feedbackTitle.textContent = "Правильно! +1 бал";
+                feedbackTitle.className = "font-bold text-base mb-1 text-emerald-300";
+            } else {
+                feedbackBox.className = "p-4 rounded-2xl border mb-4 fade-in bg-red-500/15 border-red-400/50 text-red-100";
+                feedbackIcon.textContent = "❌";
+                feedbackTitle.textContent = "Не зовсім так!";
+                feedbackTitle.className = "font-bold text-base mb-1 text-red-300";
+            }
+
+            feedbackExplanation.textContent = q.explanation;
+            feedbackBox.classList.remove("hidden");
+            nextBtn.classList.remove("hidden");
+        }
+
+        // 9. ПЕРЕХІД ДО НАСТУПНОГО ЗАВДАННЯ
+        nextBtn.addEventListener("click", () => {
+            currentIndex++;
+            if (currentIndex < questions.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        // 10. ФІНАЛЬНИЙ ЕКРАН (СЕРТИФІКАТ)
+        function showResults() {
+            quizScreen.classList.add("hidden");
+            resultScreen.classList.remove("hidden");
+
+            const percent = Math.round((score / questions.length) * 100);
+            const today = new Date().toLocaleDateString("uk-UA", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric"
+            });
+
+            document.getElementById("cert-name").textContent = studentName;
+            document.getElementById("cert-date").textContent = today;
+            document.getElementById("cert-score").textContent = score;
+            document.getElementById("cert-percent").textContent = `${percent}%`;
+
+            const badgeIcon = document.getElementById("cert-badge-icon");
+            const badgeTitle = document.getElementById("cert-badge-title");
+
+            if (score >= 10) {
+                badgeIcon.textContent = "👑";
+                badgeTitle.textContent = "Головний інженер Санти";
+            } else if (score >= 7) {
+                badgeIcon.textContent = "🌟";
+                badgeTitle.textContent = "Майстер різдвяного коду";
+            } else if (score >= 4) {
+                badgeIcon.textContent = "🧝";
+                badgeTitle.textContent = "Помічник ельфів";
+            } else {
+                badgeIcon.textContent = "❄️";
+                badgeTitle.textContent = "Юний дослідник циклів";
+            }
+        }
+
+        // 11. ДРУК / ЗБЕРЕЖЕННЯ В PDF
+        printBtn.addEventListener("click", () => {
+            window.print();
+        });
+
+        // 12. ПЕРЕЗАПУСК
+        restartBtn.addEventListener("click", () => {
+            resultScreen.classList.add("hidden");
+            startScreen.classList.remove("hidden");
+        });
+
+        // Запуск снігопаду при завантаженні сторінки
+        window.onload = () => {
+            createSnow();
+        };
+    </script>
+</body>
+</html>
